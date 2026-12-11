@@ -1,4 +1,4 @@
-"""Pruebas del montículo. Responsable: Persona A."""
+"""Pruebas del montículo."""
 import random
 import unittest
 from datetime import date
