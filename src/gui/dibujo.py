@@ -8,22 +8,20 @@ Contrato con gui/app.py:
     dibujar_arbol(canvas, arbol)         # arbol: ArbolAVL (usa .raiz, .tarea, .izq, .der, .altura)
     dibujar_heap(canvas, lista_tareas)   # arreglo del heap: hijos de i en 2*i+1 y 2*i+2
 """
+from src.gui.tema import (ACENTO, COLORES_PRIORIDAD, TARJETA, TEXTO,
+                          TEXTO_SUAVE, fuente)
 from src.tarea import Prioridad
 
-COLORES = {
-    Prioridad.ALTA: "#f5a9a9",
-    Prioridad.MEDIA: "#f7e08a",
-    Prioridad.BAJA: "#a9dca9",
-}
-COLOR_DEFECTO = "#dddddd"
-COLOR_LINEA = "#555555"
-COLOR_TEXTO_VACIO = "#888888"
+COLORES = COLORES_PRIORIDAD
+COLOR_DEFECTO = "#DDDDDD"
+COLOR_LINEA = "#CFCBC2"          # líneas suaves entre nodos
+COLOR_TEXTO_VACIO = TEXTO_SUAVE
 
 ANCHO_INICIAL = 600       # tamaño supuesto si Tkinter aún no dibujó el canvas (devuelve 1)
 ALTO_INICIAL = 400
 TAMANO_MINIMO = 100       # nunca se dibuja en un área menor a esto
-MARGEN = 20
-MARGEN_SUPERIOR = 34      # espacio reservado para la leyenda de colores
+MARGEN = 24
+MARGEN_SUPERIOR = 44      # espacio reservado para la leyenda de colores
 RADIO_MAX = 22
 RADIO_MIN = 3
 RADIO_CON_TEXTO = 9       # con un nodo más pequeño que esto no cabe el ID
@@ -48,31 +46,40 @@ def _color(tarea):
 
 
 def _mensaje_vacio(canvas, ancho, alto, texto):
-    canvas.create_text(ancho / 2, alto / 2, text=texto,
-                       fill=COLOR_TEXTO_VACIO, font=("Arial", 12))
+    canvas.create_text(ancho / 2, alto / 2 - 10, text=texto,
+                       fill=TEXTO, font=fuente(12, "bold"))
+    canvas.create_text(ancho / 2, alto / 2 + 14,
+                       text="Agrega una tarea para verla aquí.",
+                       fill=COLOR_TEXTO_VACIO, font=fuente(10))
 
 
-def _leyenda(canvas):
+def _leyenda(canvas, ancho, nota=None):
+    """Puntos de color por prioridad y, a la derecha, una nota explicativa."""
     x = MARGEN
     for texto, prioridad in (("Alta", Prioridad.ALTA),
                              ("Media", Prioridad.MEDIA),
                              ("Baja", Prioridad.BAJA)):
-        canvas.create_rectangle(x, 10, x + 12, 22,
-                                fill=COLORES[prioridad], outline=COLOR_LINEA)
-        canvas.create_text(x + 17, 16, text=texto, anchor="w", font=("Arial", 9))
-        x += 70
+        canvas.create_oval(x, 16, x + 10, 26, fill=COLORES[prioridad], outline="")
+        canvas.create_text(x + 16, 21, text=texto, anchor="w",
+                           fill=COLOR_TEXTO_VACIO, font=fuente(9))
+        x += 66
+    if nota and ancho >= x + 200:
+        canvas.create_text(ancho - MARGEN, 21, text=nota, anchor="e",
+                           fill=COLOR_TEXTO_VACIO, font=fuente(9))
 
 
 def _dibujar_nodo(canvas, x, y, r, tarea, resaltar=False, altura=None):
+    if resaltar:   # aro de acento alrededor de la tarea más urgente
+        canvas.create_oval(x - r - 4, y - r - 4, x + r + 4, y + r + 4,
+                           outline=ACENTO, width=2)
     canvas.create_oval(x - r, y - r, x + r, y + r,
-                       fill=_color(tarea), outline=COLOR_LINEA,
-                       width=3 if resaltar else 1)
+                       fill=_color(tarea), outline="")
     if r >= RADIO_CON_TEXTO:
-        canvas.create_text(x, y, text=str(tarea.id),
-                           font=("Arial", max(7, int(r * 0.7)), "bold"))
+        canvas.create_text(x, y, text=str(tarea.id), fill=TEXTO,
+                           font=fuente(max(7, int(r * 0.65)), "bold"))
     if altura is not None and r >= 12:
         canvas.create_text(x + r, y - r, text=f"h={altura}", anchor="sw",
-                           font=("Arial", 7), fill="#777777")
+                           font=fuente(7), fill=COLOR_TEXTO_VACIO)
 
 
 # ----------------------------------------------------------------------
@@ -98,9 +105,9 @@ def dibujar_arbol(canvas, arbol):
     canvas.delete("all")
     ancho, alto = _tamano(canvas)
     if arbol.raiz is None:
-        _mensaje_vacio(canvas, ancho, alto, "(árbol vacío)")
+        _mensaje_vacio(canvas, ancho, alto, "El árbol está vacío")
         return
-    _leyenda(canvas)
+    _leyenda(canvas, ancho, "h = altura del nodo")
 
     posiciones = {}
     estado = {"columna": 0, "profundidad_max": 0}
@@ -127,7 +134,7 @@ def dibujar_arbol(canvas, arbol):
         for hijo in (nodo.izq, nodo.der):
             if hijo is not None:
                 hx, hy = centro(hijo)
-                canvas.create_line(x, y, hx, hy, fill=COLOR_LINEA)
+                canvas.create_line(x, y, hx, hy, fill=COLOR_LINEA, width=1.5)
                 pila.append(hijo)
 
     for nodo in nodos:
@@ -142,15 +149,15 @@ def dibujar_heap(canvas, lista_tareas):
     """Dibuja el heap como árbol binario completo a partir de su arreglo.
 
     Hijo izquierdo de i en 2*i+1 y derecho en 2*i+2. El nodo 0 (la tarea más
-    urgente) se resalta con borde grueso.
+    urgente) se resalta con un aro de acento.
     """
     canvas.delete("all")
     ancho, alto = _tamano(canvas)
     n = len(lista_tareas)
     if n == 0:
-        _mensaje_vacio(canvas, ancho, alto, "(montículo vacío)")
+        _mensaje_vacio(canvas, ancho, alto, "El montículo está vacío")
         return
-    _leyenda(canvas)
+    _leyenda(canvas, ancho, "El aro marca la tarea más urgente")
 
     niveles = n.bit_length()                     # niveles de un árbol completo de n nodos
     ancho_util = ancho - 2 * MARGEN
@@ -168,7 +175,7 @@ def dibujar_heap(canvas, lista_tareas):
     for i in range(1, n):
         x, y = centro(i)
         px, py = centro((i - 1) // 2)
-        canvas.create_line(px, py, x, y, fill=COLOR_LINEA)
+        canvas.create_line(px, py, x, y, fill=COLOR_LINEA, width=1.5)
 
     for i, tarea in enumerate(lista_tareas):
         x, y = centro(i)
@@ -187,11 +194,14 @@ if __name__ == "__main__":
     from src.heap import MonticuloPrioridad
     from src.tarea import Tarea
 
+    from src.gui.tema import aplicar_tema
+
     ventana = tk.Tk()
+    aplicar_tema(ventana)
     ventana.title("Prueba de dibujo.py")
     ventana.geometry("1000x420")
-    canvas_avl = tk.Canvas(ventana, background="white")
-    canvas_heap = tk.Canvas(ventana, background="white")
+    canvas_avl = tk.Canvas(ventana, background=TARJETA, highlightthickness=0)
+    canvas_heap = tk.Canvas(ventana, background=TARJETA, highlightthickness=0)
     canvas_avl.pack(side="left", fill="both", expand=True)
     canvas_heap.pack(side="left", fill="both", expand=True)
 

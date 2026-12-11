@@ -36,14 +36,14 @@ Cada tarea tiene un **ID único**, una **descripción**, una **prioridad** (Baja
 
 | Botón | Qué hace |
 |---|---|
-| Agregar | Inserta la tarea en el montículo y en el árbol AVL |
+| Agregar tarea | Inserta la tarea en el montículo y en el árbol AVL |
 | Actualizar | Modifica una tarea existente |
-| Buscar por ID | Consulta el árbol AVL y selecciona la tarea en la tabla |
-| Eliminar por ID | Quita la tarea de ambas estructuras |
-| Completar la más prioritaria | Extrae la tarea más urgente del montículo y la quita también del AVL |
-| Limpiar formulario | Vacía los campos |
+| Buscar (junto al ID) | Consulta el árbol AVL y selecciona la tarea en la tabla |
+| Eliminar | Quita la tarea de ambas estructuras |
+| Marcar como completada | Extrae la tarea más urgente del montículo y la quita también del AVL |
+| Limpiar formulario | Vacía los campos (también con la tecla Esc) |
 
-La parte superior muestra la **tarea más urgente**. A la derecha, dos pestañas dibujan el **árbol AVL** (con la altura `h` de cada nodo) y el **montículo** (la raíz, la más urgente, tiene borde grueso). Los colores indican la prioridad.
+El panel superior derecho muestra la **siguiente tarea** (la más urgente). Debajo hay tres pestañas: **Tareas** (la tabla), **Árbol AVL** (con la altura `h` de cada nodo) y **Montículo** (la raíz, la más urgente, lleva un aro de color). Los colores indican la prioridad. En los campos de texto, `Enter` busca (en ID) o agrega (en descripción y fecha).
 
 ### Criterio de prioridad
 
@@ -60,6 +60,7 @@ src/
   gestor.py          Mantiene sincronizados el montículo y el árbol AVL
   gui/
     app.py           Ventana principal (Tkinter)
+    tema.py          Colores, tipografía y estilos de la interfaz
     dibujo.py        Dibujo del AVL y del montículo en el Canvas
 tests/
   test_heap.py       Pruebas del montículo
