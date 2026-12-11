@@ -1,7 +1,5 @@
 """Montículo binario para la cola de prioridad.
 
-Responsable: Alejandro Valencia Sandoval.
-
 Es un min-heap sobre Tarea.clave_orden(), por lo que la raíz es siempre la
 tarea más urgente. Se mantiene un diccionario id -> posición para poder
 eliminar y actualizar por ID en O(log n). Cada intercambio de elementos
