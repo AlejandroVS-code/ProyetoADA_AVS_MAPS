@@ -1,6 +1,6 @@
 """Modelo de datos compartido por todo el proyecto.
 
-Responsable: Persona A.  CONTRATO FIJO: no modificar sin avisar al otro.
+CONTRATO FIJO: no modificar sin avisar al otro.
 """
 from dataclasses import dataclass
 from datetime import date
