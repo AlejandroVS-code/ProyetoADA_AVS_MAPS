@@ -1,7 +1,5 @@
 """Coordina el montículo y el árbol AVL manteniéndolos sincronizados.
 
-Responsable: Alejandro Valencia.
-
 Es la ÚNICA clase que modifica las dos estructuras. La GUI solo llama
 a este gestor. Recibe las estructuras por parámetro para poder probarlo
 con versiones falsas mientras la otra persona termina su parte.
