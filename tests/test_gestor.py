@@ -1,4 +1,4 @@
-"""Pruebas del gestor con un AVL falso. Responsable: Persona A.
+"""Pruebas del gestor con un AVL falso.
 
 El AVL falso (un diccionario) cumple el mismo contrato que ArbolAVL, así el
 gestor se prueba sin depender de que el AVL real esté terminado.
